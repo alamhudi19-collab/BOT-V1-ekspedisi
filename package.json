@@ -1,0 +1,21 @@
+﻿{
+    "name":  "logammulia-checkout-bot",
+    "version":  "0.1.0",
+    "private":  true,
+    "type":  "module",
+    "scripts":  {
+                    "login":  "node src/login-setup.js",
+                    "checkout":  "node src/checkout.js",
+                    "checkout:headed":  "HEADLESS=false node src/checkout.js",
+                    "install:browsers":  "playwright install chromium",
+                    "telegram:test":  "node src/telegram-test.js",
+                    "auth:check":  "node src/auth-check.js"
+                },
+    "dependencies":  {
+                         "@playwright/test":  "^1.52.0",
+                         "dotenv":  "^16.4.7"
+                     },
+    "devDependencies":  {
+
+                        }
+}
