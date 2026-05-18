@@ -157,6 +157,23 @@ async function waitForUiReady(page, label, timeout = config.uiReadyTimeoutMs) {
   }
 }
 
+async function waitIfProtectionPage(page) {
+  const protection = await page.evaluate(() => {
+    const text = (document.body?.innerText || '').replace(/\s+/g, ' ').slice(0, 3000);
+    const title = document.title || '';
+    const hasChallengeElement = Boolean(document.querySelector('[class*="cf-"], #cf-challenge-running, .cf-browser-verification, .cf-turnstile'));
+    const hasChallengeText = /cloudflare|checking your browser|just a moment|verify you are human|cf-ray|turnstile/i.test(`${title} ${text}`);
+    return hasChallengeElement || hasChallengeText;
+  }).catch(() => false);
+
+  if (!protection) return false;
+
+  log(`Protection/challenge page detected. Waiting ${config.protectionBackoffMs}ms without bypass attempts.`);
+  await snapshot(page, 'debug-protection-page');
+  await sleep(config.protectionBackoffMs);
+  return true;
+}
+
 async function waitForAnyMarker(page, markers, label, timeout = config.pageReadyTimeoutMs) {
   const deadline = Date.now() + timeout;
   const locator = page.getByText(markers).first();
@@ -605,6 +622,11 @@ async function waitForBranchAndStock(page) {
 
   while (Date.now() < deadline) {
     log(`Checking branch and stock availability, attempt ${attempt}.`);
+
+    if (await waitIfProtectionPage(page)) {
+      attempt += 1;
+      continue;
+    }
 
     await handleTransactionPurpose(page);
     const branchReady = await chooseBranch(page);

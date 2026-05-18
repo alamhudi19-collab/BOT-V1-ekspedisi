@@ -94,7 +94,7 @@ Saat refresh stok lewat `Ubah Lokasi`, kadang popup lokasi terbuka tetapi piliha
 REFRESH_STOCK_VIA_LOCATION=true
 LOCATION_EMPTY_MODAL_RETRY=true
 LOCATION_EMPTY_MODAL_MAX_ATTEMPTS=0
-LOCATION_EMPTY_MODAL_RETRY_MS=500
+LOCATION_EMPTY_MODAL_RETRY_MS=250
 ```
 
 `LOCATION_EMPTY_MODAL_MAX_ATTEMPTS=0` berarti ulang terus sampai pilihan butik target muncul. Saat modal hanya menampilkan `Pilih salah satu`, bot langsung menutup popup lalu klik `Ubah Lokasi` lagi; bot tidak mencari lewat scrollbar pada modal kosong.
@@ -163,20 +163,21 @@ Konfigurasi terkait:
 ```dotenv
 REFRESH_STOCK_VIA_LOCATION=true
 RELOAD_WHILE_WAITING_STOCK=false
-STOCK_WAIT_MS=300000
-STOCK_POLL_MS=3000
-STOCK_POLL_JITTER_MS=700
-MIN_LOCATION_REFRESH_MS=3000
+STOCK_WAIT_MS=21600000
+STOCK_POLL_MS=2500
+STOCK_POLL_JITTER_MS=500
+MIN_LOCATION_REFRESH_MS=2500
 OPTIONAL_POPUP_TIMEOUT_MS=300
-LOCATION_REFRESH_SETTLE_MS=250
-ACTION_SETTLE_MS=125
-UI_READY_TIMEOUT_MS=5000
-DOM_QUIET_MS=250
+LOCATION_REFRESH_SETTLE_MS=150
+ACTION_SETTLE_MS=75
+UI_READY_TIMEOUT_MS=4000
+DOM_QUIET_MS=150
+PROTECTION_BACKOFF_MS=30000
 NETWORK_IDLE_AFTER_ACTION=false
 QUANTITY_SETTLE_MS=80
 CHECKOUT_READY_TIMEOUT_MS=12000
 ADD_TO_CART_ATTEMPTS=3
-ADD_TO_CART_RETRY_MS=2500
+ADD_TO_CART_RETRY_MS=1500
 FILL_OPTIONAL_FIELDS=false
 SCREENSHOT_MODE=fast
 SLOW_MO_MS=0
@@ -185,6 +186,6 @@ PAGE_READY_TIMEOUT_MS=15000
 FINAL_PAGE_TIMEOUT_MS=60000
 ```
 
-Saat stock belum tersedia, bot tidak refresh browser. Bot membuka `Ubah Lokasi`, menyimpan lokasi butik yang sama, lalu mengecek stock lagi. `MIN_LOCATION_REFRESH_MS` menjaga jarak minimum antar refresh lokasi, sedangkan `STOCK_POLL_JITTER_MS` menambah jeda acak kecil agar polling tidak terlalu kaku.
+Saat stock belum tersedia, bot tidak refresh browser. Bot membuka `Ubah Lokasi`, menyimpan lokasi butik yang sama, lalu mengecek stock lagi. `MIN_LOCATION_REFRESH_MS` menjaga jarak minimum antar refresh lokasi, sedangkan `STOCK_POLL_JITTER_MS` menambah jeda acak kecil agar polling tidak terlalu kaku. Jika halaman proteksi/challenge terdeteksi, bot menunggu `PROTECTION_BACKOFF_MS` dan tidak mencoba bypass.
 
 Mode cepat default memakai `SCREENSHOT_MODE=fast`: screenshot rutin sebelum checkout dilewati, tetapi screenshot error dan halaman final VA tetap disimpan. `NETWORK_IDLE_AFTER_ACTION=false` membuat bot tidak menunggu `networkidle` setelah klik kecil; perpindahan halaman tetap diamankan oleh marker seperti `Keranjang Belanja`, `Pilih Bank Virtual Account`, dan `Pesanan Selesai`.
