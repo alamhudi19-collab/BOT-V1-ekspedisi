@@ -220,6 +220,25 @@ async function clickLocator(page, locator, label, { forceFallback = true } = {})
   }
 }
 
+async function clickLocatorNoWait(page, locator, label) {
+  await waitForUiReady(page, `before ${label}`, Math.min(config.uiReadyTimeoutMs, 1000));
+  await locator.scrollIntoViewIfNeeded().catch(() => {});
+
+  const clickedByDom = await locator.evaluate((element) => {
+    element.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, cancelable: true }));
+    element.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    element.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true }));
+    element.click();
+    return true;
+  }).catch(() => false);
+
+  if (clickedByDom) return;
+
+  await locator.click({ force: true, noWaitAfter: true, timeout: Math.min(config.actionTimeoutMs, 1000) }).catch((error) => {
+    log(`${label} fire-and-forget click did not settle cleanly; continuing to target marker wait: ${error.message}`);
+  });
+}
+
 async function fillIfPresent(page, candidates, value, label) {
   if (!value) return false;
   const found = await firstVisible(page, candidates, 750);
@@ -372,7 +391,7 @@ async function openLocationModal(page) {
   }
 
   log(`Clicking location change: ${openButton.selector}`);
-  await clickLocator(page, openButton.locator, 'location change');
+  await clickLocatorNoWait(page, openButton.locator, 'location change');
   const modal = await firstVisible(page, selectors.locationModal, 3000);
   if (!modal) {
     log('Location modal did not appear after clicking Ubah Lokasi.');
